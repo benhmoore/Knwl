@@ -13,12 +13,10 @@ function Times(knwl) {
             var testTime = words[i].split(":");
             if (testTime.length === 2) {
                 var daynight = false;
-                if (testTime[1].search('am') !== -1) {
-                    testTime[1] = testTime[1].slice(0, testTime[1].length - 2);
-                    daynight = 'AM';
-                } else if (testTime[1].search('pm') !== -1) {
-                    testTime[1] = testTime[1].slice(0, testTime[1].length - 2);
-                    daynight = 'PM';
+                var meridiemMatch = testTime[1].match(/^(\d{1,2})(am|pm|a|p)$/);
+                if (meridiemMatch) {
+                    testTime[1] = meridiemMatch[1];
+                    daynight = meridiemMatch[2].charAt(0) === 'a' ? 'AM' : 'PM';
                 }
                 if (!isNaN(testTime[0]) && !isNaN(testTime[1])) {
                     if (testTime[0] > 0 && testTime[0] < 13) {
@@ -41,7 +39,7 @@ function Times(knwl) {
                                 if (daynight !== false) {
                                     timeObj.hour = testTime[0];
                                     timeObj.minute = testTime[1];
-                                    timeObj.daynight = "unknown",
+                                    timeObj.daynight = daynight,
                                     timeObj.preview = knwl.tasks.preview(i);
                                     timeObj.found = i;
                                     times.push(timeObj);
@@ -53,9 +51,10 @@ function Times(knwl) {
             }
 
         }
-        var timeObj = {};
         for (var i = 0; i < words.length; i++) {
+            var timeObj = {};
             if (words[i].split(":").length === 1) {
+                var hourMatch = words[i].match(/^(\d{1,2})(am|pm|a|p)$/);
                 if (isNaN(words[i]) !== true) { //is a number
                     var temp = parseInt(words[i]);
                     if (temp > 0 && temp < 13) {
@@ -68,33 +67,15 @@ function Times(knwl) {
                             times.push(timeObj);
                         }
                     }
-                } else if (words[i].search('am') !== -1) {
-                    var temp = words[i];
-                    temp = temp.slice(0, temp.length - 2);
-                    temp = parseInt(temp);
-                    if (isNaN(temp) !== true) {
-                        if (temp > 0 && temp < 13) {
-                            timeObj.hour = temp;
-                            timeObj.minute = '00';
-                            timeObj.daynight = 'AM',
-                            timeObj.preview = knwl.tasks.preview(i);
-                            timeObj.found = i;
-                            times.push(timeObj);
-                        }
-                    }
-                } else if (words[i].search('pm') !== -1) {
-                    var temp = words[i];
-                    temp = temp.slice(0, temp.length - 2);
-                    temp = parseInt(temp);
-                    if (isNaN(temp) !== true) {
-                        if (temp > 0 && temp < 13) {
-                            timeObj.hour = temp;
-                            timeObj.minute = '00';
-                            timeObj.daynight = 'PM',
-                            timeObj.preview = knwl.tasks.preview(i);
-                            timeObj.found = i;
-                            times.push(timeObj);
-                        }
+                } else if (hourMatch) {
+                    var temp = parseInt(hourMatch[1], 10);
+                    if (temp > 0 && temp < 13) {
+                        timeObj.hour = temp;
+                        timeObj.minute = '00';
+                        timeObj.daynight = hourMatch[2].charAt(0) === 'a' ? 'AM' : 'PM';
+                        timeObj.preview = knwl.tasks.preview(i);
+                        timeObj.found = i;
+                        times.push(timeObj);
                     }
                 }
             }
